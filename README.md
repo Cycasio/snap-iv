@@ -4,7 +4,7 @@ ADHD 篩檢工具 - Swanson, Nolan, and Pelham Questionnaire 第四版（26題�
 
 ## 🔗 線上使用
 
-**[點此使用 SNAP-IV 量表](https://ycchen.github.io/snap-iv/)**
+**[點此使用 SNAP-IV 量表](https://cycasio.github.io/snap-iv/)**
 
 ## ✨ 功能
 
