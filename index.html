@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNAP-IV 量表 - ADHD 篩檢工具</title>
+    <style>
+        :root {
+            --primary: #4a90d9;
+            --primary-dark: #357abd;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --gray: #7f8c8d;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background: var(--light);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 30px;
+        }
+        
+        .info-section {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .info-section h3 {
+            margin-bottom: 15px;
+            color: var(--primary-dark);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.1);
+        }
+        
+        .scale-legend {
+            display: flex;
+            justify-content: space-around;
+            background: linear-gradient(90deg, #e8f5e9 0%, #fff3e0 50%, #ffebee 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .scale-item {
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .scale-item strong {
+            display: block;
+            font-size: 20px;
+            color: var(--primary);
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .question {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            gap: 15px;
+        }
+        
+        .question:hover {
+            background: var(--light);
+        }
+        
+        .question-number {
+            background: var(--primary);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .question-text {
+            flex: 1;
+        }
+        
+        .options {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        
+        .option {
+            width: 44px;
+            height: 44px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            background: white;
+        }
+        
+        .option:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+        
+        .option.selected {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .option[data-value="0"].selected { background: #27ae60; border-color: #27ae60; }
+        .option[data-value="1"].selected { background: #f39c12; border-color: #f39c12; }
+        .option[data-value="2"].selected { background: #e67e22; border-color: #e67e22; }
+        .option[data-value="3"].selected { background: #e74c3c; border-color: #e74c3c; }
+        
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: var(--gray);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #6c7a7d;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .results {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: var(--light);
+            border-radius: 12px;
+        }
+        
+        .results h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--primary);
+        }
+        
+        .result-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .result-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .result-card h4 {
+            color: var(--gray);
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .result-card .score {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .result-card .average {
+            font-size: 14px;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+        
+        .result-card .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .status-normal { background: #d4edda; color: #155724; }
+        .status-borderline { background: #fff3cd; color: #856404; }
+        .status-clinical { background: #f8d7da; color: #721c24; }
+        
+        .interpretation {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .interpretation h4 {
+            margin-bottom: 15px;
+            color: var(--primary-dark);
+        }
+        
+        .interpretation ul {
+            margin-left: 20px;
+        }
+        
+        .interpretation li {
+            margin-bottom: 8px;
+        }
+        
+        .disclaimer {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .print-info {
+            display: none;
+        }
+        
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; }
+            .btn-group { display: none; }
+            .print-info { display: block; margin-top: 20px; }
+            .option:not(.selected) { opacity: 0.3; }
+        }
+        
+        @media (max-width: 600px) {
+            .question {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .options {
+                margin-top: 10px;
+                width: 100%;
+                justify-content: space-between;
+            }
+            .option {
+                width: 60px;
+            }
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 SNAP-IV 量表</h1>
+        <p class="subtitle">Swanson, Nolan, and Pelham Questionnaire - 第四版（26題）</p>
+        
+        <div class="info-section">
+            <h3>📝 填寫資訊</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="childName">孩子姓名</label>
+                    <input type="text" id="childName" placeholder="請輸入姓名">
+                </div>
+                <div class="form-group">
+                    <label for="childAge">年齡</label>
+                    <input type="number" id="childAge" placeholder="歲" min="4" max="18">
+                </div>
+                <div class="form-group">
+                    <label for="childGender">性別</label>
+                    <select id="childGender">
+                        <option value="">請選擇</option>
+                        <option value="male">男</option>
+                        <option value="female">女</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="raterType">填寫者</label>
+                    <select id="raterType">
+                        <option value="parent">家長</option>
+                        <option value="teacher">老師</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="raterName">填寫者姓名</label>
+                    <input type="text" id="raterName" placeholder="請輸入姓名">
+                </div>
+                <div class="form-group">
+                    <label for="fillDate">填寫日期</label>
+                    <input type="date" id="fillDate">
+                </div>
+            </div>
+        </div>
+        
+        <div class="scale-legend">
+            <div class="scale-item"><strong>0</strong>完全沒有</div>
+            <div class="scale-item"><strong>1</strong>有一點</div>
+            <div class="scale-item"><strong>2</strong>還算多</div>
+            <div class="scale-item"><strong>3</strong>非常多</div>
+        </div>
+        
+        <div class="progress-text">完成進度：<span id="progressCount">0</span>/26</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">📚 注意力不足（Inattention）</div>
+            <div id="inattention-questions"></div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">⚡ 過動/衝動（Hyperactivity/Impulsivity）</div>
+            <div id="hyperactivity-questions"></div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">😤 對立反抗（Oppositional Defiant）</div>
+            <div id="odd-questions"></div>
+        </div>
+        
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="calculate()">📊 計算結果</button>
+            <button class="btn btn-secondary" onclick="resetForm()">🔄 重新填寫</button>
+        </div>
+        
+        <div class="results" id="results">
+            <h2>📊 評估結果</h2>
+            
+            <div id="resultInfo" style="text-align: center; margin-bottom: 20px; color: var(--gray);"></div>
+            
+            <div class="result-cards">
+                <div class="result-card">
+                    <h4>注意力不足</h4>
+                    <div class="score" id="inattentionScore">-</div>
+                    <div class="average" id="inattentionAvg">平均: -</div>
+                    <div class="status" id="inattentionStatus">-</div>
+                </div>
+                <div class="result-card">
+                    <h4>過動/衝動</h4>
+                    <div class="score" id="hyperactivityScore">-</div>
+                    <div class="average" id="hyperactivityAvg">平均: -</div>
+                    <div class="status" id="hyperactivityStatus">-</div>
+                </div>
+                <div class="result-card">
+                    <h4>對立反抗</h4>
+                    <div class="score" id="oddScore">-</div>
+                    <div class="average" id="oddAvg">平均: -</div>
+                    <div class="status" id="oddStatus">-</div>
+                </div>
+            </div>
+            
+            <div class="interpretation">
+                <h4>📖 結果說明</h4>
+                <ul>
+                    <li><strong>平均分數</strong>：各子量表總分 ÷ 題數</li>
+                    <li><strong>臨床切點</strong>：
+                        <ul>
+                            <li>注意力不足：平均 ≥ 1.78（家長）/ ≥ 1.44（老師）</li>
+                            <li>過動/衝動：平均 ≥ 1.44（家長）/ ≥ 1.00（老師）</li>
+                            <li>對立反抗：平均 ≥ 1.88（家長）/ ≥ 1.50（老師）</li>
+                        </ul>
+                    </li>
+                    <li><strong>狀態說明</strong>：
+                        <ul>
+                            <li>🟢 正常範圍：低於切點</li>
+                            <li>🟡 邊緣：接近切點（切點 - 0.3）</li>
+                            <li>🔴 建議評估：達到或超過切點</li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="disclaimer">
+                ⚠️ <strong>重要提醒</strong>：此量表僅供初步篩檢參考，不能作為診斷依據。ADHD 的診斷需要由專業醫師進行完整的臨床評估，包括病史詢問、行為觀察、心理衡鑑等。如果結果顯示需要進一步評估，請諮詢兒童身心科或兒童心智科醫師。
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="window.print()">🖨️ 列印結果</button>
+                <button class="btn btn-secondary" onclick="copyResults()">📋 複製結果</button>
+            </div>
+        </div>
+        
+        <div class="print-info">
+            <p>列印日期：<span id="printDate"></span></p>
+        </div>
+    </div>
+    
+    <script>
+        // SNAP-IV 26 題中文版
+        const questions = {
+            inattention: [
+                "經常無法密切注意細節，或在學校作業、工作或其他活動上粗心犯錯",
+                "經常在工作或遊戲活動中有困難維持注意力",
+                "經常看起來沒在聽別人對他/她說的話",
+                "經常無法遵循指示，也無法完成學校作業、家事或工作場所的職責（不是由於對立行為或不了解指示）",
+                "經常有困難組織工作及活動",
+                "經常逃避、不喜歡、或不願意從事需要持續心智努力的工作（如學校作業或家庭作業）",
+                "經常遺失工作或活動所需的東西（如玩具、學校指定作業、鉛筆、書本或工具）",
+                "經常容易受外在刺激而分心",
+                "經常在日常活動中遺忘事物"
+            ],
+            hyperactivity: [
+                "經常手腳不停地動或在座位上蠕動",
+                "經常在教室或其他需要坐好的場所離開座位",
+                "經常在不適當的場所過度地跑來跑去或爬上爬下（青少年或成人可能只是主觀感覺坐立不安）",
+                "經常有困難安靜地玩耍或從事休閒活動",
+                "經常處於活躍狀態，或好像被馬達驅動著",
+                "經常說話過多",
+                "經常在問題還未說完就搶著說出答案",
+                "經常有困難等待輪流",
+                "經常打斷或侵擾他人（如插嘴或打斷別人的遊戲）"
+            ],
+            odd: [
+                "經常發脾氣",
+                "經常與大人爭辯",
+                "經常反抗或拒絕遵守大人的要求或規則",
+                "經常故意惹惱他人",
+                "經常因自己的錯誤而責怪他人",
+                "經常易被激怒或易怒",
+                "經常生氣和怨恨",
+                "經常懷恨或有報復心理"
+            ]
+        };
+        
+        // 臨床切點（Bussing et al. 2008）
+        const cutoffs = {
+            parent: {
+                inattention: 1.78,
+                hyperactivity: 1.44,
+                odd: 1.88
+            },
+            teacher: {
+                inattention: 1.44,
+                hyperactivity: 1.00,
+                odd: 1.50
+            }
+        };
+        
+        const answers = {};
+        
+        function createQuestion(id, text, section) {
+            return `
+                <div class="question" data-id="${id}">
+                    <div class="question-number">${id}</div>
+                    <div class="question-text">${text}</div>
+                    <div class="options">
+                        ${[0,1,2,3].map(v => `
+                            <div class="option" data-value="${v}" onclick="selectOption(${id}, ${v}, this)">${v}</div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderQuestions() {
+            let id = 1;
+            
+            const inattentionHTML = questions.inattention.map(q => createQuestion(id++, q, 'inattention')).join('');
+            document.getElementById('inattention-questions').innerHTML = inattentionHTML;
+            
+            const hyperactivityHTML = questions.hyperactivity.map(q => createQuestion(id++, q, 'hyperactivity')).join('');
+            document.getElementById('hyperactivity-questions').innerHTML = hyperactivityHTML;
+            
+            const oddHTML = questions.odd.map(q => createQuestion(id++, q, 'odd')).join('');
+            document.getElementById('odd-questions').innerHTML = oddHTML;
+            
+            // 設定今天日期
+            document.getElementById('fillDate').valueAsDate = new Date();
+        }
+        
+        function selectOption(id, value, element) {
+            // 移除同題其他選項的選取
+            const question = element.closest('.question');
+            question.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            
+            // 選取當前選項
+            element.classList.add('selected');
+            answers[id] = value;
+            
+            updateProgress();
+        }
+        
+        function updateProgress() {
+            const count = Object.keys(answers).length;
+            document.getElementById('progressCount').textContent = count;
+            document.getElementById('progressFill').style.width = `${(count / 26) * 100}%`;
+        }
+        
+        function calculate() {
+            if (Object.keys(answers).length < 26) {
+                alert('請完成所有 26 題再計算結果！');
+                return;
+            }
+            
+            const raterType = document.getElementById('raterType').value;
+            const cutoff = cutoffs[raterType];
+            
+            // 計算各子量表
+            const inattentionSum = [1,2,3,4,5,6,7,8,9].reduce((sum, id) => sum + (answers[id] || 0), 0);
+            const hyperactivitySum = [10,11,12,13,14,15,16,17,18].reduce((sum, id) => sum + (answers[id] || 0), 0);
+            const oddSum = [19,20,21,22,23,24,25,26].reduce((sum, id) => sum + (answers[id] || 0), 0);
+            
+            const inattentionAvg = inattentionSum / 9;
+            const hyperactivityAvg = hyperactivitySum / 9;
+            const oddAvg = oddSum / 8;
+            
+            // 顯示結果
+            document.getElementById('inattentionScore').textContent = inattentionSum;
+            document.getElementById('inattentionAvg').textContent = `平均: ${inattentionAvg.toFixed(2)}`;
+            setStatus('inattentionStatus', inattentionAvg, cutoff.inattention);
+            
+            document.getElementById('hyperactivityScore').textContent = hyperactivitySum;
+            document.getElementById('hyperactivityAvg').textContent = `平均: ${hyperactivityAvg.toFixed(2)}`;
+            setStatus('hyperactivityStatus', hyperactivityAvg, cutoff.hyperactivity);
+            
+            document.getElementById('oddScore').textContent = oddSum;
+            document.getElementById('oddAvg').textContent = `平均: ${oddAvg.toFixed(2)}`;
+            setStatus('oddStatus', oddAvg, cutoff.odd);
+            
+            // 顯示填寫資訊
+            const childName = document.getElementById('childName').value || '未填寫';
+            const childAge = document.getElementById('childAge').value || '未填寫';
+            const raterName = document.getElementById('raterName').value || '未填寫';
+            const fillDate = document.getElementById('fillDate').value || '未填寫';
+            const raterLabel = raterType === 'parent' ? '家長' : '老師';
+            
+            document.getElementById('resultInfo').innerHTML = 
+                `<strong>${childName}</strong>（${childAge}歲）｜${raterLabel}版 - ${raterName} 填寫｜${fillDate}`;
+            
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function setStatus(elementId, avg, cutoff) {
+            const element = document.getElementById(elementId);
+            if (avg >= cutoff) {
+                element.textContent = '🔴 建議評估';
+                element.className = 'status status-clinical';
+            } else if (avg >= cutoff - 0.3) {
+                element.textContent = '🟡 邊緣';
+                element.className = 'status status-borderline';
+            } else {
+                element.textContent = '🟢 正常範圍';
+                element.className = 'status status-normal';
+            }
+        }
+        
+        function resetForm() {
+            if (confirm('確定要清除所有填寫內容嗎？')) {
+                Object.keys(answers).forEach(key => delete answers[key]);
+                document.querySelectorAll('.option.selected').forEach(opt => opt.classList.remove('selected'));
+                document.getElementById('results').style.display = 'none';
+                updateProgress();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+        
+        function copyResults() {
+            const childName = document.getElementById('childName').value || '未填寫';
+            const childAge = document.getElementById('childAge').value || '未填寫';
+            const raterType = document.getElementById('raterType').value === 'parent' ? '家長' : '老師';
+            const fillDate = document.getElementById('fillDate').value || '未填寫';
+            
+            const inattentionScore = document.getElementById('inattentionScore').textContent;
+            const inattentionAvg = document.getElementById('inattentionAvg').textContent;
+            const inattentionStatus = document.getElementById('inattentionStatus').textContent;
+            
+            const hyperactivityScore = document.getElementById('hyperactivityScore').textContent;
+            const hyperactivityAvg = document.getElementById('hyperactivityAvg').textContent;
+            const hyperactivityStatus = document.getElementById('hyperactivityStatus').textContent;
+            
+            const oddScore = document.getElementById('oddScore').textContent;
+            const oddAvg = document.getElementById('oddAvg').textContent;
+            const oddStatus = document.getElementById('oddStatus').textContent;
+            
+            const text = `SNAP-IV 量表結果
+━━━━━━━━━━━━━━━━━━
+孩子：${childName}（${childAge}歲）
+填寫者：${raterType}
+日期：${fillDate}
+━━━━━━━━━━━━━━━━━━
+注意力不足：${inattentionScore}分（${inattentionAvg}）${inattentionStatus}
+過動/衝動：${hyperactivityScore}分（${hyperactivityAvg}）${hyperactivityStatus}
+對立反抗：${oddScore}分（${oddAvg}）${oddStatus}
+━━━━━━━━━━━━━━━━━━
+⚠️ 此為篩檢工具，非診斷依據`;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('結果已複製到剪貼簿！');
+            });
+        }
+        
+        // 初始化
+        renderQuestions();
+    </script>
+</body>
+</html>
